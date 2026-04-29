@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SkinCare Buddy Pro</title>
+<style>
+body {font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg,#ffe6f0,#e6f7ff); margin:0;}
+header {background:#ff4da6;color:white;text-align:center;padding:18px;font-size:26px;font-weight:bold;}
+.container {max-width:900px;margin:auto;padding:20px;}
+.card {background:white;padding:18px;border-radius:16px;box-shadow:0 8px 20px rgba(0,0,0,0.08);margin-bottom:20px;}
+textarea,input,select {width:100%;padding:10px;margin:8px 0;border-radius:10px;border:1px solid #ccc;}
+button {background:#ff4da6;color:white;border:none;padding:12px 16px;border-radius:10px;cursor:pointer;margin-top:10px;}
+button:hover {background:#e60073;}
+.result {white-space:pre-line;margin-top:15px;}
+img {max-width:100%;border-radius:12px;margin-top:10px;}
+</style>
+</head>
+<body>
+<header>🌸 SkinCare Buddy Pro 🌸</header>
+<div class="container">
+
+<div class="card">
+<h3>✨ Your Skin Concerns</h3>
+<textarea id="problem" placeholder="acne, dullness, dark spots..."></textarea>
+
+<h3>🧴 Products You Own</h3>
+<textarea id="products" placeholder="face wash, moisturizer, sunscreen..."></textarea>
+
+<h3>💧 Skin Type</h3>
+<select id="skinType">
+<option value="">Select</option>
+<option value="oily">Oily</option>
+<option value="dry">Dry</option>
+<option value="combination">Combination</option>
+<option value="sensitive">Sensitive</option>
+</select>
+
+<h3>📸 Upload Image</h3>
+<input type="file" id="imageUpload" accept="image/*">
+<img id="preview" style="display:none;">
+
+<button onclick="generateRoutine()">Get Routine</button>
+<button onclick="downloadImage()">Download Routine as Image</button>
+</div>
+
+<div class="card result" id="result"></div>
+
+</div>
+
+<script>
+const preview = document.getElementById('preview');
+document.getElementById('imageUpload').addEventListener('change', function(){
+ const file = this.files[0];
+ if(file){
+  const reader = new FileReader();
+  reader.onload = e=>{preview.src=e.target.result;preview.style.display='block';};
+  reader.readAsDataURL(file);
+ }
+});
+
+function generateRoutine(){
+ const problem = document.getElementById('problem').value.toLowerCase();
+ const products = document.getElementById('products').value.toLowerCase();
+ const skin = document.getElementById('skinType').value;
+ const result = document.getElementById('result');
+ let routine = "🌞 Morning Routine:\n";
+ 
+ routine += "• Gentle Cleanser\n";
+ if(problem.includes('dull')) routine += "• Vitamin C Serum\n";
+ if(problem.includes('acne')) routine += "• Lightweight treatment (salicylic if available)\n";
+ routine += "• Moisturizer\n• Sunscreen (must!)\n\n🌙 Night Routine:\n";
+ 
+ routine += "• Cleanser\n";
+ if(problem.includes('acne')) routine += "• Target treatment\n";
+ if(problem.includes('dark')) routine += "• Niacinamide/brightening serum\n";
+ routine += "• Moisturizer\n";
+ 
+ if(skin==='oily') routine += "\n💡 Tip: Use gel-based products.\n";
+ if(skin==='dry') routine += "\n💡 Tip: Focus on hydration & cream-based products.\n";
+ if(skin==='sensitive') routine += "\n💡 Tip: Avoid harsh actives.\n";
+ 
+ if(products.includes('sunscreen')===false) routine += "\n⚠️ You need sunscreen!\n";
+ 
+ result.innerText = routine;
+}
+
+function downloadImage(){
+ const text = document.getElementById('result').innerText;
+ const canvas = document.createElement('canvas');
+ canvas.width = 800; canvas.height = 600;
+ const ctx = canvas.getContext('2d');
+ ctx.fillStyle = '#fff'; ctx.fillRect(0,0,800,600);
+ ctx.fillStyle = '#000'; ctx.font = '18px Arial';
+ const lines = text.split('\n');
+ lines.forEach((line,i)=>ctx.fillText(line,20,30+(i*25)));
+ const link = document.createElement('a');
+ link.download = 'skincare-routine.png';
+ link.href = canvas.toDataURL();
+ link.click();
+}
+</script>
+
+</body>
+</html>
